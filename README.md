@@ -25,7 +25,7 @@ providers := []provider.Provider{
 }
 ```
 
-两个 Provider 目前仅支持 `embedded` distribution。`filesystem@v1` 会拒绝绝对软链接、逃逸 Component root 的软链接和路径穿越 archive entry。
+两个 Provider 目前仅支持 `embedded` distribution，并且都是 leaf Provider：收到 nested child context 时在 Plan、Materialize、Export 与 Restore 明确失败，避免把 child subtree 重复归属或打包。`filesystem@v1` 还会拒绝绝对软链接、逃逸 Component root 的软链接和路径穿越 archive entry。
 
 Public alpha 仅支持来自可信发布者的 Artifact；这些路径校验不构成对恶意 Artifact 的完整安全沙箱。
 

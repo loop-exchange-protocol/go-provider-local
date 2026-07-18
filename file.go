@@ -35,6 +35,9 @@ func (File) Match(_ context.Context, path string) (int, error) {
 }
 
 func (File) Plan(_ context.Context, ref protocol.ResolvedRef) (provider.Plan, error) {
+	if len(ref.Children) != 0 {
+		return provider.Plan{}, fmt.Errorf("file@v1 cannot contain nested child Components")
+	}
 	return provider.Plan{Actions: []string{"restore file payload"}, Requirements: ref.Requires}, nil
 }
 
@@ -42,6 +45,9 @@ func (File) Distributions() []string                              { return []str
 func (File) Activate(context.Context, protocol.ResolvedRef) error { return nil }
 
 func (File) ExportComponent(_ context.Context, ref protocol.ResolvedRef, mode string, store bundle.Store) (spec.Component, error) {
+	if len(ref.Children) != 0 {
+		return spec.Component{}, fmt.Errorf("file@v1 cannot contain nested child Components")
+	}
 	if mode != "embedded" {
 		return spec.Component{}, fmt.Errorf("file provider does not support %s distribution", mode)
 	}
@@ -57,6 +63,9 @@ func (File) ExportComponent(_ context.Context, ref protocol.ResolvedRef, mode st
 }
 
 func (File) Restore(_ context.Context, component spec.Component, store bundle.Store, target provider.MaterializeTarget) (protocol.ResolvedRef, error) {
+	if len(target.Children) != 0 {
+		return protocol.ResolvedRef{}, fmt.Errorf("file@v1 cannot contain nested child Components")
+	}
 	if component.Embedded == nil {
 		return protocol.ResolvedRef{}, fmt.Errorf("file component %q has no embedded content", component.ID)
 	}
@@ -107,6 +116,9 @@ func (File) Resolve(_ context.Context, ref protocol.RefSpec) (protocol.ResolvedR
 }
 
 func (File) Materialize(_ context.Context, ref protocol.ResolvedRef, target provider.MaterializeTarget) (protocol.ResolvedRef, error) {
+	if len(target.Children) != 0 {
+		return protocol.ResolvedRef{}, fmt.Errorf("file@v1 cannot contain nested child Components")
+	}
 	if err := os.MkdirAll(filepath.Dir(target.Path), 0o755); err != nil {
 		return protocol.ResolvedRef{}, err
 	}

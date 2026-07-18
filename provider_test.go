@@ -136,3 +136,25 @@ func TestFilesystemRejectsEscapingArchive(t *testing.T) {
 		t.Fatal("expected archive traversal to be rejected")
 	}
 }
+
+func TestLocalProvidersFailClosedForNestedChildren(t *testing.T) {
+	child := protocol.ChildComponent{ID: "child", Path: "nested", Provider: "git", Contract: "v1", Revision: strings.Repeat("a", 40)}
+	for name, p := range map[string]provider.Provider{"file": NewFile(), "filesystem": NewFilesystem()} {
+		t.Run(name, func(t *testing.T) {
+			ref := protocol.ResolvedRef{ID: name, Path: name, Provider: name, Contract: "v1", Children: []protocol.ChildComponent{child}}
+			if _, err := p.Plan(context.Background(), ref); err == nil {
+				t.Fatal("nested Plan unexpectedly succeeded")
+			}
+			if _, err := p.ExportComponent(context.Background(), ref, "embedded", bundle.Store{Root: t.TempDir()}); err == nil {
+				t.Fatal("nested Export unexpectedly succeeded")
+			}
+			if _, err := p.Materialize(context.Background(), ref, provider.MaterializeTarget{Path: filepath.Join(t.TempDir(), name), Children: []protocol.ChildComponent{child}}); err == nil {
+				t.Fatal("nested Materialize unexpectedly succeeded")
+			}
+			component := spec.Component{ID: name, Path: name, Provider: name, Contract: "v1", Distribution: "embedded"}
+			if _, err := p.Restore(context.Background(), component, bundle.Store{Root: t.TempDir()}, provider.MaterializeTarget{Path: filepath.Join(t.TempDir(), name), Children: []protocol.ChildComponent{child}}); err == nil {
+				t.Fatal("nested Restore unexpectedly succeeded")
+			}
+		})
+	}
+}

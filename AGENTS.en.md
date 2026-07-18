@@ -6,7 +6,7 @@ This repository experimentally implements the Go `file@v1` and `filesystem@v1` P
 
 - Keep Provider interfaces and protocol data types in `go-sdk`; do not duplicate them here.
 - Do not add Engine or CLI behavior to this repository.
-- Preserve the opaque Component-root boundary. The Filesystem Provider owns its complete directory tree.
+- Preserve the opaque Component-root boundary. File and Filesystem are leaf Providers and must fail on nested-child context rather than owning or packing a child subtree twice.
 - Artifacts are trusted input only during public alpha, but every archive path and symlink must still be validated before writing.
 - Never serialize machine-local absolute paths as portable Artifact state.
 - Add Provider-level round-trip and hostile-input tests for behavior changes.

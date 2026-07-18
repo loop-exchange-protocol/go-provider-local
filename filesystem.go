@@ -35,6 +35,9 @@ func (Filesystem) Match(_ context.Context, path string) (int, error) {
 }
 
 func (Filesystem) Plan(_ context.Context, ref protocol.ResolvedRef) (provider.Plan, error) {
+	if len(ref.Children) != 0 {
+		return provider.Plan{}, fmt.Errorf("filesystem@v1 does not support nested child Components")
+	}
 	return provider.Plan{Actions: []string{"restore filesystem payload"}, Requirements: ref.Requires}, nil
 }
 
@@ -48,6 +51,9 @@ func (Filesystem) Materialize(context.Context, protocol.ResolvedRef, provider.Ma
 func (Filesystem) Activate(context.Context, protocol.ResolvedRef) error { return nil }
 
 func (Filesystem) ExportComponent(_ context.Context, ref protocol.ResolvedRef, mode string, store bundle.Store) (spec.Component, error) {
+	if len(ref.Children) != 0 {
+		return spec.Component{}, fmt.Errorf("filesystem@v1 does not support nested child Components")
+	}
 	if mode != "embedded" {
 		return spec.Component{}, fmt.Errorf("filesystem provider does not support %s distribution", mode)
 	}
@@ -59,6 +65,9 @@ func (Filesystem) ExportComponent(_ context.Context, ref protocol.ResolvedRef, m
 }
 
 func (Filesystem) Restore(ctx context.Context, component spec.Component, store bundle.Store, target provider.MaterializeTarget) (protocol.ResolvedRef, error) {
+	if len(target.Children) != 0 {
+		return protocol.ResolvedRef{}, fmt.Errorf("filesystem@v1 does not support nested child Components")
+	}
 	if component.Embedded == nil {
 		return protocol.ResolvedRef{}, fmt.Errorf("filesystem component %q has no embedded content", component.ID)
 	}

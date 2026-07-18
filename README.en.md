@@ -25,7 +25,7 @@ providers := []provider.Provider{
 }
 ```
 
-Both Providers currently support the `embedded` distribution only. `filesystem@v1` rejects absolute symlinks, symlinks escaping the Component root, and path-traversing archive entries.
+Both Providers currently support the `embedded` distribution only and are leaf Providers: Plan, Materialize, Export, and Restore fail explicitly on nested-child context so child subtrees cannot be owned or packed twice. `filesystem@v1` also rejects absolute symlinks, symlinks escaping the Component root, and path-traversing archive entries.
 
 The public alpha accepts Artifacts from trusted publishers only. These path checks are not a complete security sandbox for malicious Artifacts.
 

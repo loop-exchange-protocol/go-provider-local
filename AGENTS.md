@@ -6,7 +6,7 @@
 
 - Provider 接口和协议数据类型应保留在 `go-sdk`，不要在本仓库重复定义。
 - 不要在本仓库增加 Engine 或 CLI 行为。
-- 保持 Component root 对 Core 不透明；Filesystem Provider 拥有其完整目录树。
+- 保持 Component root 对 Core 不透明；File/Filesystem 是 leaf Provider，收到 nested child context 必须失败，不得重复拥有或打包 child subtree。
 - Public alpha 仅接受可信 Artifact，但写入前仍必须校验所有 archive 路径和软链接。
 - 不得将机器本地绝对路径序列化为可移植 Artifact 状态。
 - 行为变更必须增加 Provider 级往返测试和恶意输入测试。
