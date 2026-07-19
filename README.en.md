@@ -2,12 +2,16 @@
 
 [中文主版本](README.md) | **English**
 
+[![CI](https://github.com/loop-exchange-protocol/go-provider-local/actions/workflows/ci.yml/badge.svg)](https://github.com/loop-exchange-protocol/go-provider-local/actions/workflows/ci.yml)
+
 Experimental Go local-content Providers for the Loop Exchange Protocol (LXP). This repository implements two independent v1 contracts:
 
 - `file@v1` imports, materializes, and embeds one regular file.
 - `filesystem@v1` exports a directory tree as a portable embedded tar payload and safely restores files, directories, and relative symlinks.
 
 This repository contains Provider implementations only, not the LXP Engine or CLI. Interfaces, Artifact types, and the CAS Store come from [`go-sdk`](https://github.com/loop-exchange-protocol/go-sdk).
+
+The published module depends on an explicit `go-sdk v0.x` alpha version and contains no local `replace`; the parent `go.work` composes adjacent repositories for development.
 
 The official CLI does not inject these Providers, and they are outside the Git-only Production MVP. The current production example and conformance claim cover `git@v1` only.
 
